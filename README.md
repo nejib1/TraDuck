@@ -15,7 +15,7 @@ Self-hosted engine, no third-party translation API, text deleted right after pro
 
 ## What it is
 
-[Traduck](https://traduck.com) translates text between 33 languages. You can use it in the browser, with no account, or call it from your own code with an API key.
+[Traduck](https://traduck.com) translates text between 35 languages. You can use it in the browser, with no account, or call it from your own code with an API key.
 
 - **Runs on its own engine.** Translations are produced on Traduck's own servers. Your text is not forwarded to a third-party translation API.
 - **Nothing is kept.** Text is deleted as soon as the translation is returned. Only usage metadata is kept (when, which language pair, how many characters), never the text itself.
@@ -188,6 +188,7 @@ for line in ["Good morning", "Where is the station?", "Thank you very much"]:
 | `pl` Polish | `ro` Romanian | `sk` Slovak |
 | `sl` Slovenian | `sv` Swedish | `th` Thai |
 | `tr` Turkish | `uk` Ukrainian | `vi` Vietnamese |
+| `he` Hebrew | `hr` Croatian |  |
 
 ## Links
 
