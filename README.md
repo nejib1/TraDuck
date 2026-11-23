@@ -1,109 +1,205 @@
-# TraDuck - AI Translation Service
+<div align="center">
 
-![TraDuck Logo](https://traduck.com/images/logo-traduck.png)
+<img src="https://traduck.com/images/logo-traduck.png" alt="Traduck" width="120">
 
-### 🌐 [traduck.com](https://traduck.com) - High-Precision AI Translation Service
+# Traduck
 
-TraDuck is an AI-powered translation service that offers fast, accurate translations across 35+ languages. Our advanced AI models provide translations that surpass Google Translate based on BLEU scores, delivering natural and precise results completely free of charge.
+**Private machine translation on the web and through a simple API.**
+Self-hosted engine, no third-party translation API, text deleted right after processing.
 
-## ✨ Features
+[**Translate now**](https://traduck.com) · [**API docs**](https://traduck.com/api-docs) · [**Pricing**](https://traduck.com/pricing) · [**FAQ**](https://traduck.com/faq)
 
-- **Advanced AI** - Utilizes cutting-edge AI models for precise translations
-- **Fast Performance** - Instant translations with no waiting time
-- **Secure** - Your data is processed securely and confidentially
-- **Multilingual** - Support for more than 35 languages
-- **User-Friendly Interface** - Clean, intuitive design for a seamless experience
-- **Free to Use** - Professional-quality translations at no cost
-
-## 🌐 Supported Languages
-
-TraDuck currently supports translation between the following languages:
-
-- English
-- French
-- Spanish
-- German
-- Italian
-- Portuguese
-- Dutch
-- Russian
-- Chinese
-- Japanese
-- Korean
-- Arabic
-- Bulgarian
-- Czech
-- Danish
-- Greek
-- Estonian
-- Finnish
-- Hindi
-- Hungarian
-- Indonesian
-- Lithuanian
-- Latvian
-- Norwegian
-- Polish
-- Romanian
-- Slovak
-- Slovenian
-- Swedish
-- Thai
-- Turkish
-- Ukrainian
-- Vietnamese
-- *and more...*
-
-## 🛠️ Technical Implementation
-
-TraDuck is built with:
-
-- HTML5 & CSS3
-- JavaScript (jQuery)
-- Bootstrap 5 framework
-- RESTful APIs for translation services
-- Advanced Natural Language Processing models
-
-## 🚀 Getting Started
-
-### 👉 [Visit traduck.com](https://traduck.com) 👈
-
-Start using the service immediately at **[traduck.com](https://traduck.com)**. No account creation or download required!
-
-1. Select your source and target languages
-2. Enter or paste your text (up to 5000 characters)
-3. Get instant, high-quality translations
-
-## 📊 Performance
-
-Our AI translation models consistently outperform traditional services in accuracy and natural language fluency, particularly for complex sentences and context-dependent translations.
-
-## 🔒 Privacy
-
-We take your privacy seriously. All text submitted for translation is processed securely, and we do not store translation content after processing.
-
-## 👨‍💻 Development
-
-TraDuck is under active development with regular updates to improve translation quality, add new languages, and enhance user experience.
-
-## 📧 Contact
-
-For any questions, feedback, or support inquiries, please contact us at:
-
-- Email: [contact@traduck.com](mailto:contact@traduck.com)
-- [Twitter](https://twitter.com/traduck)
-- [LinkedIn](https://linkedin.com/company/traduck)
-- [GitHub](https://github.com/traduck)
-
-## 📄 License
-
-TraDuck is [MIT Licensed](LICENSE)
+</div>
 
 ---
 
-© 2025 [TraDuck](https://traduck.com). All rights reserved.
+## What it is
+
+[Traduck](https://traduck.com) translates text between 33 languages. You can use it in the browser, with no account, or call it from your own code with an API key.
+
+- **Runs on its own engine.** Translations are produced on Traduck's own servers. Your text is not forwarded to a third-party translation API.
+- **Nothing is kept.** Text is deleted as soon as the translation is returned. Only usage metadata is kept (when, which language pair, how many characters), never the text itself.
+- **One request is one request.** A single word and a 5,000-character page both count as one translation. Long texts never burn through a quota faster.
+- **One quota for everything.** The website and the API share the same monthly allowance.
+- **Language detection.** Set the source language to `auto` and Traduck works it out.
+
+> This repository holds the public documentation of the service. Traduck itself is a hosted product; its source code is not published here.
+
+## Plans
+
+| | Free | Pro | Business |
+|---|---|---|---|
+| **Price** | €0 | €5 / month | €15 / month |
+| **Translations per month** | 200 | 100,000 | Unlimited |
+| **Languages** | All | All | All |
+| **Web translator** | ✓ | ✓ | ✓ |
+| **API access** | ✓ | ✓ | ✓ priority |
+| **Processing** | Standard | Priority | Priority |
+| **Support** | Community | E-mail | Priority |
+
+Paid plans are billed monthly through Stripe and can be cancelled at any time from the billing page. Current prices are always on [traduck.com/pricing](https://traduck.com/pricing).
+
+## API quick start
+
+**1. Create a key** in your account, under *API Keys*. The full key is shown once, at creation.
+
+**2. Send a request:**
+
+```bash
+curl -X POST https://traduck.com/api/v1/translate \
+  -H "Authorization: Bearer tk_live_your_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Hello, world!","source_lang":"en","target_lang":"fr"}'
+```
+
+**3. Read the answer:**
+
+```json
+{
+  "translation": "Bonjour le monde !",
+  "detected_language": null,
+  "requests_remaining": 99999
+}
+```
+
+## API reference
+
+```
+POST https://traduck.com/api/v1/translate
+```
+
+### Request body (JSON)
+
+| Field | Type | Description |
+|---|---|---|
+| `text` | string | Text to translate, up to 5,000 characters. |
+| `source_lang` | string | Language code of the text, or `auto` to detect it. |
+| `target_lang` | string | Language code to translate into. |
+
+### Response
+
+| Field | Type | Description |
+|---|---|---|
+| `translation` | string | The translated text. |
+| `detected_language` | string or null | Detected source language when `source_lang` is `auto`. |
+| `requests_remaining` | integer or null | Translations left this month; `null` on the unlimited plan. |
+
+### Errors
+
+Errors come back as `{"error": {"code": "...", "message": "..."}}`.
+
+| HTTP | `code` | Meaning |
+|---|---|---|
+| 400 | `invalid_request` | The body is not JSON with `text`, `source_lang` and `target_lang`. |
+| 400 | `empty_text` | `text` is empty. |
+| 400 | `text_too_long` | `text` is longer than 5,000 characters. |
+| 401 | `missing_api_key` | No `Authorization: Bearer` header. |
+| 401 | `invalid_api_key` | The key is wrong or has been revoked. |
+| 405 | `method_not_allowed` | Use `POST`. |
+| 429 | `quota_exceeded` | Monthly quota used up. |
+| 429 | `concurrent_requests` | Send one request at a time per key. |
+
+## Examples
+
+### Python
+
+```python
+import requests
+
+resp = requests.post(
+    "https://traduck.com/api/v1/translate",
+    headers={"Authorization": "Bearer tk_live_your_key_here"},
+    json={"text": "Hello, world!", "source_lang": "auto", "target_lang": "de"},
+    timeout=60,
+)
+data = resp.json()
+if resp.ok:
+    print(data["translation"])
+else:
+    print(data["error"]["code"], data["error"]["message"])
+```
+
+### JavaScript
+
+```js
+const res = await fetch("https://traduck.com/api/v1/translate", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer tk_live_your_key_here",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ text: "Hello, world!", source_lang: "en", target_lang: "es" }),
+});
+const data = await res.json();
+console.log(res.ok ? data.translation : data.error.message);
+```
+
+### PHP
+
+```php
+$ch = curl_init("https://traduck.com/api/v1/translate");
+curl_setopt_array($ch, [
+    CURLOPT_POST           => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER     => [
+        "Authorization: Bearer tk_live_your_key_here",
+        "Content-Type: application/json",
+    ],
+    CURLOPT_POSTFIELDS     => json_encode([
+        "text" => "Hello, world!", "source_lang" => "en", "target_lang" => "it",
+    ]),
+]);
+$data = json_decode(curl_exec($ch), true);
+echo $data["translation"] ?? $data["error"]["message"];
+```
+
+### Translating a list of strings
+
+The API takes one text per call and one call at a time per key, so loop in sequence:
+
+```python
+import requests
+
+API = "https://traduck.com/api/v1/translate"
+HEADERS = {"Authorization": "Bearer tk_live_your_key_here"}
+
+def translate(text, target, source="auto"):
+    r = requests.post(API, headers=HEADERS, timeout=60,
+                      json={"text": text, "source_lang": source, "target_lang": target})
+    r.raise_for_status()
+    return r.json()["translation"]
+
+for line in ["Good morning", "Where is the station?", "Thank you very much"]:
+    print(translate(line, "ja"))
+```
+
+## Language codes
+
+| | | |
+|---|---|---|
+| `en` English | `fr` French | `es` Spanish |
+| `de` German | `it` Italian | `pt` Portuguese |
+| `nl` Dutch | `ru` Russian | `zh` Chinese |
+| `ja` Japanese | `ko` Korean | `ar` Arabic |
+| `bg` Bulgarian | `cs` Czech | `da` Danish |
+| `el` Greek | `et` Estonian | `fi` Finnish |
+| `hi` Hindi | `hu` Hungarian | `id` Indonesian |
+| `lt` Lithuanian | `lv` Latvian | `nb` Norwegian |
+| `pl` Polish | `ro` Romanian | `sk` Slovak |
+| `sl` Slovenian | `sv` Swedish | `th` Thai |
+| `tr` Turkish | `uk` Ukrainian | `vi` Vietnamese |
+
+## Links
+
+- Translator: [traduck.com](https://traduck.com)
+- API documentation: [traduck.com/api-docs](https://traduck.com/api-docs)
+- Pricing: [traduck.com/pricing](https://traduck.com/pricing)
+- Questions and support: [traduck.com/contact](https://traduck.com/contact)
+
+---
 
 <div align="center">
-  <h2><a href="https://traduck.com">https://traduck.com</a></h2>
-  <p>Translate with precision. Translate with TraDuck.</p>
+
+© 2026 Traduck · [traduck.com](https://traduck.com)
+
 </div>
